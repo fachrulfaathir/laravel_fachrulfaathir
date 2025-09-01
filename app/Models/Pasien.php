@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class Pasien extends Model
 {
     use HasFactory;
-    protected $table = 'pasien';
+    protected $table = 'pasiens';
     protected $fillable = ['nama','alamat','no_telp','rumah_sakit_id'];
 
     public function rumahSakit()

@@ -2,41 +2,83 @@
 
 @section('content')
 <div class="container">
-    <h1>Data Pasien</h1>
-    <a href="{{ route('pasiens.create') }}" class="btn btn-primary mb-3">Tambah Pasien</a>
+    <h2>Data Pasien</h2>
+    <div class="mb-3">
+        <label>Filter Rumah Sakit</label>
+        <select id="filterRs" class="form-select">
+            <option value="">-- Semua Rumah Sakit --</option>
+            @foreach($rumahSakits as $rs)
+                <option value="{{ $rs->id }}" {{ $rumahSakitId==$rs->id?'selected':'' }}>
+                    {{ $rs->nama }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+    <a href="{{ route('pasien.create') }}" class="btn btn-primary mb-3">Tambah Pasien</a>
 
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-
-    <table class="table table-bordered">
-        <tr>
-            <th>ID</th>
-            <th>Nama</th>
-            <th>Alamat</th>
-            <th>Telepon</th>
-            <th>Tanggal Lahir</th>
-            <th>Aksi</th>
-        </tr>
-        @foreach ($pasiens as $pasien)
-        <tr>
-            <td>{{ $pasien->id }}</td>
-            <td>{{ $pasien->nama }}</td>
-            <td>{{ $pasien->alamat }}</td>
-            <td>{{ $pasien->telepon }}</td>
-            <td>{{ $pasien->tanggal_lahir }}</td>
-            <td>
-                <a href="{{ route('pasiens.show', $pasien->id) }}" class="btn btn-info btn-sm">Lihat</a>
-                <a href="{{ route('pasiens.edit', $pasien->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                <form action="{{ route('pasiens.destroy', $pasien->id) }}" method="POST" style="display:inline-block;">
-                    @csrf @method('DELETE')
-                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus?')">Hapus</button>
-                </form>
-            </td>
-        </tr>
-        @endforeach
+    <table class="table table-bordered" id="pasienTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nama</th>
+                <th>Alamat</th>
+                <th>No Telp</th>
+                <th>Rumah Sakit</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="pasienBody">
+            @foreach($data as $pasien)
+            <tr id="row-{{ $pasien->id }}">
+                <td>{{ $pasien->id }}</td>
+                <td>{{ $pasien->nama }}</td>
+                <td>{{ $pasien->alamat }}</td>
+                <td>{{ $pasien->no_telp }}</td>
+                <td>{{ $pasien->rumahSakit->nama }}</td>
+                <td>
+                    <a href="{{ route('pasien.edit',$pasien->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                    <button class="btn btn-danger btn-sm deleteBtn" data-id="{{ $pasien->id }}">Hapus</button>
+                </td>
+            </tr>
+            @endforeach
+        </tbody>
     </table>
-
-    {{ $pasiens->links() }}
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // Hapus data
+    document.querySelectorAll(".deleteBtn").forEach(btn => {
+        btn.addEventListener("click", function(){
+            let id = this.dataset.id;
+            if(confirm("Yakin hapus pasien?")) {
+                fetch(`/pasien/${id}`, {
+                    method: "DELETE",
+                    headers: {"X-CSRF-TOKEN": "{{ csrf_token() }}"}
+                }).then(res => res.json())
+                  .then(data => {
+                    if(data.success) {
+                        document.getElementById(`row-${id}`).remove();
+                    }
+                });
+            }
+        });
+    });
+
+    // Filter Rumah Sakit (AJAX)
+    document.getElementById("filterRs").addEventListener("change", function(){
+        let rsId = this.value;
+        fetch(`/pasien?rumah_sakit_id=${rsId}`, {
+            headers: {"X-Requested-With":"XMLHttpRequest"}
+        }).then(res => res.text())
+          .then(html => {
+            // ambil isi <tbody> saja
+            let parser = new DOMParser();
+            let doc = parser.parseFromString(html,"text/html");
+            let newTbody = doc.querySelector("#pasienBody");
+            document.getElementById("pasienBody").innerHTML = newTbody.innerHTML;
+          });
+    });
+});
+</script>
 @endsection

@@ -12,20 +12,29 @@ class RumahSakitController extends Controller
         return view('rumahsakit.index', compact('data'));
     }
 
+    public function create() {
+        return view('rumahsakit.create');
+    }
+
+    public function edit($id) {
+        $rs = RumahSakit::findOrFail($id);
+        return view('rumahsakit.edit', compact('rs'));
+    }
+
     public function store(Request $request) {
         RumahSakit::create($request->all());
-        return redirect()->back()->with('success','Rumah Sakit ditambahkan');
+        return redirect()->route('rumah-sakit.index')->with('success', 'Rumah Sakit ditambahkan');
     }
 
     public function update(Request $request, $id) {
         $rs = RumahSakit::findOrFail($id);
         $rs->update($request->all());
-        return redirect()->back()->with('success','Rumah Sakit diperbarui');
+        return redirect()->route('rumah-sakit.index')->with('success', 'Rumah Sakit diperbarui');
     }
 
     public function destroy($id) {
         $rs = RumahSakit::findOrFail($id);
         $rs->delete();
-        return response()->json(['success'=>true]); // untuk ajax
+        return response()->json(['success' => true]);
     }
 }

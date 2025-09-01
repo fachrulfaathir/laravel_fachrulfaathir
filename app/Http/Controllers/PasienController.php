@@ -16,23 +16,34 @@ class PasienController extends Controller
                 ->when($rumahSakitId, fn($q) => $q->where('rumah_sakit_id', $rumahSakitId))
                 ->get();
 
-        return view('pasien.index', compact('data','rumahSakits','rumahSakitId'));
+        return view('pasiens.index', compact('data', 'rumahSakits', 'rumahSakitId'));
+    }
+
+    public function create() {
+        $rumahSakits = RumahSakit::all();
+        return view('pasiens.create', compact('rumahSakits'));
+    }
+
+    public function edit($id) {
+        $pasien = Pasien::findOrFail($id);
+        $rumahSakits = RumahSakit::all();
+        return view('pasiens.edit', compact('pasien', 'rumahSakits'));
     }
 
     public function store(Request $request) {
         Pasien::create($request->all());
-        return redirect()->back()->with('success','Pasien ditambahkan');
+        return redirect()->route('pasien.index')->with('success', 'Pasien ditambahkan');
     }
 
     public function update(Request $request, $id) {
         $pasien = Pasien::findOrFail($id);
         $pasien->update($request->all());
-        return redirect()->back()->with('success','Pasien diperbarui');
+        return redirect()->route('pasien.index')->with('success', 'Pasien diperbarui');
     }
 
     public function destroy($id) {
         $pasien = Pasien::findOrFail($id);
         $pasien->delete();
-        return response()->json(['success'=>true]); // untuk ajax
+        return response()->json(['success' => true]);
     }
 }
