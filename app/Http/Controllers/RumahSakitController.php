@@ -37,4 +37,9 @@ class RumahSakitController extends Controller
         $rs->delete();
         return response()->json(['success' => true]);
     }
+    public function show($id) {
+        $rs = RumahSakit::findOrFail($id);
+        return view('rumahsakit.show', compact('rs'));
+    }
+
 }

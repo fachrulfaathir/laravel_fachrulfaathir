@@ -29,6 +29,7 @@
                 <td>{{ $rs->email }}</td>
                 <td>{{ $rs->telepon }}</td>
                 <td>
+                    <a href="{{ route('rumah-sakit.show',$rs->id) }}" class="btn btn-info btn-sm">Detail</a>
                     <a href="{{ route('rumah-sakit.edit',$rs->id) }}" class="btn btn-warning btn-sm">Edit</a>
                     <button class="btn btn-danger btn-sm deleteBtn" data-id="{{ $rs->id }}">Hapus</button>
                 </td>

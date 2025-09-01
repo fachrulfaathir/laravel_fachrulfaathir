@@ -46,4 +46,10 @@ class PasienController extends Controller
         $pasien->delete();
         return response()->json(['success' => true]);
     }
+
+    public function show($id) {
+        $pasien = Pasien::with('rumahSakit')->findOrFail($id);
+        return view('pasiens.show', compact('pasien'));
+    }
+
 }

@@ -36,6 +36,7 @@
                 <td>{{ $pasien->no_telp }}</td>
                 <td>{{ $pasien->rumahSakit->nama }}</td>
                 <td>
+                    <a href="{{ route('pasien.show',$pasien->id) }}" class="btn btn-info btn-sm">Detail</a>
                     <a href="{{ route('pasien.edit',$pasien->id) }}" class="btn btn-warning btn-sm">Edit</a>
                     <button class="btn btn-danger btn-sm deleteBtn" data-id="{{ $pasien->id }}">Hapus</button>
                 </td>
@@ -47,7 +48,6 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-    // Hapus data
     document.querySelectorAll(".deleteBtn").forEach(btn => {
         btn.addEventListener("click", function(){
             let id = this.dataset.id;
@@ -65,14 +65,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Filter Rumah Sakit (AJAX)
     document.getElementById("filterRs").addEventListener("change", function(){
         let rsId = this.value;
         fetch(`/pasien?rumah_sakit_id=${rsId}`, {
             headers: {"X-Requested-With":"XMLHttpRequest"}
         }).then(res => res.text())
           .then(html => {
-            // ambil isi <tbody> saja
             let parser = new DOMParser();
             let doc = parser.parseFromString(html,"text/html");
             let newTbody = doc.querySelector("#pasienBody");
